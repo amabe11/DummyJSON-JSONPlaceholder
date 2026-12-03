@@ -16,6 +16,7 @@ y el muro de publicaciones de **JSONPlaceholder**.
 |---|---|---|
 | Habilitador – Compilación | `./gradlew assembleDebug` | — |
 | 1 – Diseño de clases y base de datos (20 pts) | [docs/CHECKPOINT-1-DISENO.md](docs/CHECKPOINT-1-DISENO.md) | `checkpoint-1` |
+| 2 – Implementación de APIs (40 pts) | [docs/CHECKPOINT-2-APIS.md](docs/CHECKPOINT-2-APIS.md) | `checkpoint-2` |
 
 ## Cómo ejecutar
 

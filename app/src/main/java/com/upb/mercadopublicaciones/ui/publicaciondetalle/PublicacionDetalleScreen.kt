@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -27,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +52,9 @@ fun PublicacionDetalleScreen(
     val publicacion = uiState.publicacion
     val error = uiState.error
 
+    // Al borrar una publicacion propia se vuelve a la lista.
+    LaunchedEffect(uiState.eliminada) { if (uiState.eliminada) onVolver() }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -57,6 +62,13 @@ fun PublicacionDetalleScreen(
                 navigationIcon = {
                     IconButton(onClick = onVolver) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                    }
+                },
+                actions = {
+                    if (publicacion?.esPropia == true) {
+                        IconButton(onClick = viewModel::eliminar) {
+                            Icon(Icons.Filled.Delete, contentDescription = "Eliminar mi publicacion")
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -114,7 +126,8 @@ fun PublicacionDetalleScreen(
                     }
                     uiState.comentarios.isEmpty() -> item {
                         Text(
-                            "Todavia no hay comentarios.",
+                            if (publicacion.esPropia) "Las publicaciones propias solo existen en tu telefono: no tienen comentarios."
+                            else "Todavia no hay comentarios.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

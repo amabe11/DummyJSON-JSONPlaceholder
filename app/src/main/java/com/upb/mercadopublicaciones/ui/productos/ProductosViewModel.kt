@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.upb.mercadopublicaciones.data.Dependencias
-import com.upb.mercadopublicaciones.data.ProductoRepository
 import com.upb.mercadopublicaciones.model.ProductoResumen
 import com.upb.mercadopublicaciones.util.Resultado
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,51 +22,67 @@ data class ProductosUiState(
     val favoritosIds: Set<Int> = emptySet()
 )
 
+// Lo unico que el ViewModel maneja por su cuenta: el estado de la conexion con la API.
+private data class EstadoRed(
+    val cargando: Boolean = true,
+    val error: String? = null,
+    val hayMas: Boolean = true
+)
+
 class ProductosViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repositorio = ProductoRepository()
+    private val repositorio = Dependencias.productoRepository(application)
     private val favoritosRepositorio = Dependencias.favoritosRepository(application)
 
-    // Estado que viene de la API (privado: solo este ViewModel lo modifica).
-    private val _estadoApi = MutableStateFlow(ProductosUiState())
+    private val _estadoRed = MutableStateFlow(EstadoRed())
 
-    // Lo que ve la pantalla = estado de la API + ids favoritos que emite Room.
     val uiState: StateFlow<ProductosUiState> = combine(
-        _estadoApi,
-        favoritosRepositorio.observarIds()
-    ) { estadoApi, ids ->
-        estadoApi.copy(favoritosIds = ids)
+        repositorio.observarProductos(),   // 1. la lista guardada en Room
+        _estadoRed,                        // 2. cargando / error / hay mas
+        favoritosRepositorio.observarIds() // 3. los favoritos
+    ) { productos, red, favoritosIds ->
+        ProductosUiState(
+            productos = productos,
+            cargando = red.cargando,
+            error = red.error,
+            hayMas = red.hayMas,
+            favoritosIds = favoritosIds
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = ProductosUiState(cargando = true)
     )
 
-    init { cargarMas() }
-
-    /** Pide la pagina siguiente (skip = lo que ya hay). Tambien sirve como Reintentar. */
-    fun cargarMas() {
-        val estadoActual = _estadoApi.value
-        if (estadoActual.cargando || !estadoActual.hayMas) return
-
-        _estadoApi.update { it.copy(cargando = true, error = null) }
-
+    init {
         viewModelScope.launch {
-            val resultado = repositorio.obtenerProductos(
-                limite = TAMANO_PAGINA,
-                desplazamiento = estadoActual.productos.size
-            )
-            when (resultado) {
-                is Resultado.Exito -> _estadoApi.update {
-                    it.copy(
-                        productos = it.productos + resultado.datos,
-                        cargando = false,
-                        hayMas = resultado.datos.size == TAMANO_PAGINA
-                    )
-                }
-                is Resultado.Error -> _estadoApi.update {
-                    it.copy(cargando = false, error = resultado.mensaje)
-                }
+            if (repositorio.hayProductosGuardados()) {
+                // Ya hay datos: se muestran al instante y NO se llama a la API.
+                _estadoRed.update { it.copy(cargando = false) }
+            } else {
+                // Primera vez (cache vacia): hay que descargar la primera pagina.
+                pedirSiguientePagina()
+            }
+        }
+    }
+
+    /** Boton "Cargar mas" y tambien Reintentar. */
+    fun cargarMas() {
+        val red = _estadoRed.value
+        if (red.cargando || !red.hayMas) return
+
+        _estadoRed.update { it.copy(cargando = true, error = null) }
+        viewModelScope.launch { pedirSiguientePagina() }
+    }
+
+    private suspend fun pedirSiguientePagina() {
+        // El resultado NO trae la lista: el repositorio la guarda en Room y Room la emite sola.
+        when (val resultado = repositorio.cargarSiguientePagina(TAMANO_PAGINA)) {
+            is Resultado.Exito -> _estadoRed.update {
+                it.copy(cargando = false, error = null, hayMas = resultado.datos == TAMANO_PAGINA)
+            }
+            is Resultado.Error -> _estadoRed.update {
+                it.copy(cargando = false, error = resultado.mensaje)
             }
         }
     }

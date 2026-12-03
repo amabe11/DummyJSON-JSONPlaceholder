@@ -1,8 +1,9 @@
 package com.upb.mercadopublicaciones.ui.nuevapublicacion
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.upb.mercadopublicaciones.data.PublicacionRepository
+import com.upb.mercadopublicaciones.data.Dependencias
 import com.upb.mercadopublicaciones.model.NuevaPublicacion
 import com.upb.mercadopublicaciones.model.Publicacion
 import com.upb.mercadopublicaciones.util.Resultado
@@ -17,13 +18,14 @@ data class NuevaPublicacionUiState(
     val contenido: String = "",
     val enviando: Boolean = false,
     val error: String? = null,
-    /** La publicacion que devolvio el servidor despues del POST (con su id). */
+    /** La publicacion creada (POST) y guardada en Room. */
     val creada: Publicacion? = null
 )
 
-class NuevaPublicacionViewModel(
-    private val repositorio: PublicacionRepository = PublicacionRepository()
-) : ViewModel() {
+class NuevaPublicacionViewModel(application: Application) : AndroidViewModel(application) {
+
+    // El repositorio envia el POST y, si sale bien, guarda la publicacion en Room.
+    private val repositorio = Dependencias.publicacionRepository(application)
 
     private val _uiState = MutableStateFlow(NuevaPublicacionUiState())
     val uiState: StateFlow<NuevaPublicacionUiState> = _uiState.asStateFlow()

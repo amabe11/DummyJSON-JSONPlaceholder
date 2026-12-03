@@ -81,13 +81,23 @@ fun AppNavigation() {
             }
             composable(RUTA_PUBLICACIONES) {
                 PublicacionesScreen(
-                    onPublicacionClick = { publicacion -> navController.navigate("$RUTA_PUBLICACION/${publicacion.id}") },
+                    onPublicacionClick = { publicacion ->
+                        navController.navigate("$RUTA_PUBLICACION/${publicacion.id}?propia=${publicacion.esPropia}")
+                    },
                     onNuevaPublicacion = { navController.navigate(RUTA_NUEVA_PUBLICACION) }
                 )
             }
             composable(
-                route = "$RUTA_PUBLICACION/{${PublicacionDetalleViewModel.ARG_ID}}",
-                arguments = listOf(navArgument(PublicacionDetalleViewModel.ARG_ID) { type = NavType.IntType })
+                route = "$RUTA_PUBLICACION/{${PublicacionDetalleViewModel.ARG_ID}}" +
+                    "?${PublicacionDetalleViewModel.ARG_PROPIA}={${PublicacionDetalleViewModel.ARG_PROPIA}}",
+                arguments = listOf(
+                    navArgument(PublicacionDetalleViewModel.ARG_ID) { type = NavType.IntType },
+                    // Opcional: true cuando es una publicacion creada por el usuario (vive solo en Room).
+                    navArgument(PublicacionDetalleViewModel.ARG_PROPIA) {
+                        type = NavType.BoolType
+                        defaultValue = false
+                    }
+                )
             ) {
                 PublicacionDetalleScreen(onVolver = { navController.popBackStack() })
             }

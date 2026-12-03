@@ -142,10 +142,10 @@ private fun PublicacionCreada(creada: Publicacion, onVolver: () -> Unit) {
         ) {
             Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = VerdeDescuento, modifier = Modifier.size(48.dp))
             Text("Publicacion creada", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text("El servidor respondio con el id ${creada.id}.", textAlign = TextAlign.Center)
             Text(creada.titulo, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Text(
-                "JSONPlaceholder no guarda los datos: responde como si los hubiera creado.",
+                "JSONPlaceholder respondio 201 pero no guarda los datos, por eso la publicacion " +
+                    "se guardo en tu telefono (Room) y ya aparece en la lista.",
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

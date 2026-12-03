@@ -5,7 +5,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.upb.mercadopublicaciones.data.Dependencias
-import com.upb.mercadopublicaciones.data.ProductoRepository
 import com.upb.mercadopublicaciones.model.ProductoDetalle
 import com.upb.mercadopublicaciones.util.Resultado
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +27,7 @@ class ProductoDetalleViewModel(
     savedStateHandle: SavedStateHandle // <- ...despues SavedStateHandle
 ) : AndroidViewModel(application) {
 
-    private val repositorio = ProductoRepository()
+    private val repositorio = Dependencias.productoRepository(application)
     private val favoritosRepositorio = Dependencias.favoritosRepository(application)
 
     // El id llega como argumento de la ruta "producto/{id}".

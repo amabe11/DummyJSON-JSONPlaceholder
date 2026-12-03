@@ -110,7 +110,8 @@ fun PublicacionDetalleScreen(
                 item { HorizontalDivider() }
                 item {
                     Text(
-                        "Comentarios" + if (uiState.cargandoComentarios) "" else " (${uiState.comentarios.size})",
+                        // El numero solo se muestra si los comentarios llegaron bien.
+                        "Comentarios" + if (uiState.cargandoComentarios || uiState.errorComentarios != null) "" else " (${uiState.comentarios.size})",
                         style = MaterialTheme.typography.titleMedium
                     )
                 }

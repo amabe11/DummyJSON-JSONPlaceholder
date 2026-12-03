@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -17,6 +18,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -36,6 +38,14 @@ fun PublicacionesScreen(
     viewModel: PublicacionesViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val estadoLista = rememberLazyListState()
+
+    // Cuando aparece una publicacion nueva arriba (por ejemplo, la que se acaba de crear con POST),
+    // la lista sube para mostrarla. Sin esto, Compose mantiene visible el elemento anterior y la nueva queda oculta.
+    val primeraClave = uiState.publicaciones.firstOrNull()?.let { "${it.esPropia}-${it.id}" }
+    LaunchedEffect(primeraClave) {
+        if (primeraClave != null && estadoLista.firstVisibleItemIndex <= 1) estadoLista.scrollToItem(0)
+    }
 
     Scaffold(
         topBar = {
@@ -63,6 +73,7 @@ fun PublicacionesScreen(
                 MensajeDeError(mensaje = error, onReintentar = viewModel::cargarMas, modifier = modifier)
             else -> LazyColumn(
                 modifier = modifier,
+                state = estadoLista,
                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {

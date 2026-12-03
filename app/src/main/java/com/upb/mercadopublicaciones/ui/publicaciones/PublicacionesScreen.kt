@@ -41,7 +41,7 @@ fun PublicacionesScreen(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text("Publicaciones") },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
                 )

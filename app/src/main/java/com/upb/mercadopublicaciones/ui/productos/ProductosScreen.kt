@@ -37,7 +37,7 @@ fun ProductosScreen(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text("Productos") },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
                 )
@@ -59,7 +59,12 @@ fun ProductosScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(uiState.productos, key = { it.id }) { producto ->
-                    ProductoCard(producto = producto, onClick = { onProductoClick(producto.id) })
+                    ProductoCard(
+                        producto = producto,
+                        esFavorito = producto.id in uiState.favoritosIds,
+                        onClick = { onProductoClick(producto.id) },
+                        onFavoritoClick = { viewModel.alternarFavorito(producto) }
+                    )
                 }
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     PieDeLista(

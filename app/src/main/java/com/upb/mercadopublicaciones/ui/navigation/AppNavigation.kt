@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Article
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -23,6 +24,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.upb.mercadopublicaciones.ui.favoritos.FavoritosScreen
 import com.upb.mercadopublicaciones.ui.nuevapublicacion.NuevaPublicacionScreen
 import com.upb.mercadopublicaciones.ui.productodetalle.ProductoDetalleScreen
 import com.upb.mercadopublicaciones.ui.productodetalle.ProductoDetalleViewModel
@@ -36,11 +38,13 @@ private const val RUTA_PRODUCTO = "producto"
 private const val RUTA_PUBLICACIONES = "publicaciones"
 private const val RUTA_PUBLICACION = "publicacion"
 private const val RUTA_NUEVA_PUBLICACION = "nueva_publicacion"
+private const val RUTA_FAVORITOS = "favoritos"
 
 /** Pestanas de la barra inferior. */
 private enum class Pestana(val ruta: String, val titulo: String, val icono: ImageVector) {
     PRODUCTOS(RUTA_PRODUCTOS, "Productos", Icons.Filled.ShoppingBag),
-    PUBLICACIONES(RUTA_PUBLICACIONES, "Publicaciones", Icons.AutoMirrored.Filled.Article)
+    PUBLICACIONES(RUTA_PUBLICACIONES, "Publicaciones", Icons.AutoMirrored.Filled.Article),
+    FAVORITOS(RUTA_FAVORITOS, "Favoritos", Icons.Filled.Favorite)
 }
 
 @Composable
@@ -86,6 +90,11 @@ fun AppNavigation() {
                 arguments = listOf(navArgument(PublicacionDetalleViewModel.ARG_ID) { type = NavType.IntType })
             ) {
                 PublicacionDetalleScreen(onVolver = { navController.popBackStack() })
+            }
+            composable(RUTA_FAVORITOS) {
+                FavoritosScreen(
+                    onProductoClick = { id -> navController.navigate("$RUTA_PRODUCTO/$id") }
+                )
             }
             composable(RUTA_NUEVA_PUBLICACION) {
                 NuevaPublicacionScreen(onVolver = { navController.popBackStack() })

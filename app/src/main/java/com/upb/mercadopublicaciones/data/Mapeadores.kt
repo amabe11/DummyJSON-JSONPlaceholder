@@ -1,5 +1,6 @@
 package com.upb.mercadopublicaciones.data
 
+import com.upb.mercadopublicaciones.data.local.FavoritoEntity
 import com.upb.mercadopublicaciones.data.remote.ComentarioDto
 import com.upb.mercadopublicaciones.data.remote.NuevaPublicacionRequest
 import com.upb.mercadopublicaciones.data.remote.ProductoDto
@@ -54,3 +55,29 @@ fun ComentarioDto.aModelo(): Comentario =
 
 fun NuevaPublicacion.aRequest(): NuevaPublicacionRequest =
     NuevaPublicacionRequest(titulo = titulo.trim(), contenido = contenido.trim(), usuarioId = usuarioId)
+
+// ----- Room: favoritos -----
+
+fun FavoritoEntity.aResumen(): ProductoResumen = ProductoResumen(
+    id = id,
+    titulo = titulo,
+    categoria = categoria,
+    marca = marca,
+    precio = precio,
+    descuentoPorcentaje = descuentoPorcentaje,
+    calificacion = calificacion,
+    stock = stock,
+    miniaturaUrl = miniaturaUrl
+)
+
+fun ProductoResumen.aEntidadFavorito(): FavoritoEntity = FavoritoEntity(
+    id = id,
+    titulo = titulo,
+    categoria = categoria,
+    marca = marca,
+    precio = precio,
+    descuentoPorcentaje = descuentoPorcentaje,
+    calificacion = calificacion,
+    stock = stock,
+    miniaturaUrl = miniaturaUrl
+)

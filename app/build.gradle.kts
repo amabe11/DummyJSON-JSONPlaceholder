@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.androidx.room)
 }
 
 android {
@@ -35,6 +37,11 @@ android {
     }
 }
 
+// Room exporta el esquema de cada version a app/schemas: sirve para revisar las migraciones.
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -57,6 +64,11 @@ dependencies {
     implementation(libs.okhttp.logging.interceptor)
     // Imagenes de los productos
     implementation(libs.coil.compose)
+
+    // Persistencia local: Room (la base de datos SQLite del telefono)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)  // soporte para Flow y suspend
+    ksp(libs.androidx.room.compiler)        // genera el codigo (con ksp, no implementation)
 
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver) // probar Retrofit sin internet
